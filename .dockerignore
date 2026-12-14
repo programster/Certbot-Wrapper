@@ -1,3 +1,5 @@
 .git
 config.yaml
 tls-certs
+.env
+.env.example

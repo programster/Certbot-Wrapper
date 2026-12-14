@@ -12,7 +12,7 @@ enum DnsProviderEnum: string
         $content = match($this) {
             self::CLOUDFLARE    => "dns_cloudflare_api_token = {$apiKeySecret}",
             self::DIGITAL_OCEAN => "dns_digitalocean_token = {$apiKeySecret}",
-            self::AWS_ROUTE53 => "AWS_ACCESS_KEY_ID={$apiKeyId}" . PHP_EOL . "AWS_SECRET_ACCESS_KEY={$apiKeySecret}",
+            self::AWS_ROUTE53 => "[default]" . PHP_EOL . "aws_access_key_id = {$apiKeyId}" . PHP_EOL . "aws_secret_access_key = {$apiKeySecret}" . PHP_EOL,
         };
 
         file_put_contents($filepath, $content);

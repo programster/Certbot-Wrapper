@@ -15,6 +15,15 @@ Building the image can be done by simply executing:
 bash build.sh
 ```
 
+It names the image `certbot-wrapper`. To give it another name, e.g. to push it to your own registry, copy
+`.env.example` to `.env`, and set `IMAGE_NAME` in it:
+
+```bash
+IMAGE_NAME="registry.example.com/certbot-wrapper:2.0.0"
+```
+
+Only that line is read, so nothing else in `.env` runs. Use the same name in the `docker run` command below.
+
 ## Executing
 To run the image we first need to create a config file
 
@@ -58,7 +67,21 @@ sites:
 ```
 
 The `destFolder` is a relative path the certificates will be placed in, relative to the tls-certs
-volume.
+volume. It also names the certificate in certbot (with any `/` as `_`, so `some/long/path/myotherdomain` is
+`some_long_path_myotherdomain`), so each site's files always come from its own certificate. Two `destFolder`s that
+would give the same name (e.g. `a/b` and `a_b`) are refused. Each folder, and the files in it, are readable only by the
+user that runs the container (`HOST_USER_ID`), as `privkey.pem` is the private key.
+
+If certbot fails for a site, its files in `tls-certs` are left as they were, and the run carries on with the other
+sites, then exits with 1.
+
+### Upgrading from before certbot names
+Earlier versions let certbot name each certificate after its first domain, and copied it from that name, which went
+wrong when two sites shared one: e.g. `*.stuart.page` and `stuart.page` are both `stuart.page` to certbot, which named
+the second one `stuart.page-0001`, so the plain `stuart.page` certificate was copied into both folders. Now that each
+is named after its `destFolder`, the first run after upgrading issues a new certificate for each site whose
+`destFolder` isn't the name certbot gave it before. That's once only, and is well within Let's Encrypt's limits. The
+old certificates are left in the `letsencrypt` volume, unused.
 
 ... before then being able to copy/paste the following command:
 
@@ -76,7 +99,7 @@ docker run \
   -v ./tls-certs:/tls-certs \
   -e HOST_USER_ID=$(id -u) \
   -e HOST_GROUP_ID=$(id -g) \
-  tls-generator
+  certbot-wrapper
 ```
 
 ### Supported DNS Providers
