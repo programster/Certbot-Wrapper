@@ -66,6 +66,27 @@ sites:
       - www.myotherdomain.co.uk
 ```
 
+### Key type
+By default, certbot gives a new certificate an ECDSA key on the P-384 curve, and renews an existing one with the type
+of key it already has (except on Route53, where certificates are asked for as RSA). To choose the key yourself, set
+`keyType` at the top level of the config, to one of:
+
+| `keyType`   | Key                 |
+|-------------|---------------------|
+| `ecdsa-256` | ECDSA, P-256 curve  |
+| `ecdsa-384` | ECDSA, P-384 curve  |
+| `rsa-2048`  | RSA, 2048 bits      |
+| `rsa-3072`  | RSA, 3072 bits      |
+| `rsa-4096`  | RSA, 4096 bits      |
+
+```yaml
+keyType: ecdsa-384
+```
+
+It applies to every site. When it changes an existing certificate from RSA to ECDSA, or back, certbot issues a new one
+on the next run, even if the old one isn't close to expiring. A change of size or curve alone (e.g. `rsa-2048` to
+`rsa-4096`) takes effect when the certificate is next renewed. Anything else is refused, naming the allowed values.
+
 The `destFolder` is a relative path the certificates will be placed in, relative to the tls-certs
 volume. It also names the certificate in certbot (with any `/` as `_`, so `some/long/path/myotherdomain` is
 `some_long_path_myotherdomain`), so each site's files always come from its own certificate. Two `destFolder`s that

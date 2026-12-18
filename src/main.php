@@ -4,6 +4,7 @@ use Programster\CoreLibs\Filesystem;
 
 require_once(__DIR__ . '/vendor/autoload.php');
 require_once(__DIR__ . '/DnsProviderEnum.php');
+require_once(__DIR__ . '/KeyTypeEnum.php');
 
 
 
@@ -69,6 +70,7 @@ function main(string $configFilepath)
     }
 
 
+    $keyTypeOptions = createKeyTypeOptions($content, $provider);
     $apiKey = $content['dnsProvider']['apiKey'];
     $apiKeyId = (array_key_exists('apiKeyId', $content['dnsProvider'])) ? $content['dnsProvider']['apiKeyId'] : null;
 
@@ -158,7 +160,8 @@ function main(string $configFilepath)
                     . ' --agree-tos'
                     . ' --no-eff-email'
                     . ' --keep-until-expiring'
-                    . ' -d ' . escapeshellarg($domainsString);
+                    . ' -d ' . escapeshellarg($domainsString)
+                    . $keyTypeOptions;
 
                 switch ($provider) {
                     case DnsProviderEnum::DIGITAL_OCEAN:
@@ -191,8 +194,7 @@ function main(string $configFilepath)
                             . ' --volume letsencrypt:/etc/letsencrypt' # must use named volumes as using dind
                             . " certbot/dns-{$provider->value}"
                             . $certbotOptions
-                            . " --dns-{$provider->value}"
-                            . ' --key-type rsa';
+                            . " --dns-{$provider->value}";
                     }
                     break;
 
@@ -234,6 +236,45 @@ function fail(string $message) : never
 {
     fwrite(STDERR, $message);
     exit(1);
+}
+
+
+/**
+ * Create certbot's options for the type of key to give each certificate, from keyType in the YAML config, failing if
+ * it isn't one of KeyTypeEnum's values.
+ *
+ * @param array<mixed> $config - the parsed YAML config.
+ *
+ * @param DnsProviderEnum $provider - the DNS provider, as Route53 certificates are RSA when keyType isn't set.
+ *
+ * @return string - the options, each with a space in front of it, or "" to leave it to certbot.
+ */
+function createKeyTypeOptions(array $config, DnsProviderEnum $provider) : string
+{
+    if (array_key_exists('keyType', $config) === true)
+    {
+        $keyType = (is_string($config['keyType']) === true) ? KeyTypeEnum::tryFrom($config['keyType']) : null;
+
+        if ($keyType === null)
+        {
+            $values = implode(", ", array_column(KeyTypeEnum::cases(), 'value'));
+            fail("Invalid keyType in YAML config. Must be one of: {$values}" . PHP_EOL);
+        }
+
+        $options = $keyType->getCertbotOptions();
+    }
+    elseif ($provider === DnsProviderEnum::AWS_ROUTE53)
+    {
+        # Route53 certificates have always been asked for as RSA, so they stay that way unless keyType says otherwise.
+        $options = " --key-type rsa";
+    }
+    else
+    {
+        # Certbot's own default: ECDSA P-384 for a new certificate, and the type it already has for an existing one.
+        $options = "";
+    }
+
+    return $options;
 }
 
 

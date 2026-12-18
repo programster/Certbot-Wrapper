@@ -6,6 +6,10 @@ email: my.email@gmail.com
 # This only applies to DigitalOcean and cloudflare, not route53
 propagationTime: 15
 
+# Optionally, the type of key to give each certificate: ecdsa-256, ecdsa-384, rsa-2048, rsa-3072 or rsa-4096.
+# If not specified, certbot chooses (see the README).
+#keyType: ecdsa-384
+
 dnsProvider:
   name: digitalocean
   apiKey: xxxxxxxxxxxxxxxxx
