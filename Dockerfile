@@ -3,9 +3,14 @@ FROM debian:13
 # certbot's account and certificates, kept between runs in a named volume.
 VOLUME /letsencrypt
 
-# Debian's own PHP (8.4 in Debian 13), whose unversioned packages follow Debian's default version, and Python for
-# certbot.
+# Stops apt asking questions (e.g. about config files) while the image is built. An ARG, rather than ENV, so it isn't
+# left set in the running container.
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Any security updates released since the base image was built, then Debian's own PHP (8.4 in Debian 13), whose
+# unversioned packages follow Debian's default version, and Python for certbot.
 RUN apt-get update \
+    && apt-get dist-upgrade --yes \
     && apt-get install --yes --no-install-recommends \
         ca-certificates composer php-cli php-yaml python3 python3-venv unzip \
     && rm --recursive --force /var/lib/apt/lists/*
