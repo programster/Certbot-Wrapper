@@ -5,7 +5,17 @@
 # permission issues.
 # Original source: https://raw.githubusercontent.com/schmidigital/permission-fix/master/tools/permission_fix
 
-set -e
+set -o errexit -o nounset -o pipefail
+
+# Both are needed, as whole numbers, so the copied certificates belong to the host's user.
+for VARIABLE_NAME in HOST_USER_ID HOST_GROUP_ID
+do
+    if [[ ! "${!VARIABLE_NAME:-}" =~ ^[0-9]+$ ]]
+    then
+        echo "${VARIABLE_NAME} must be set to the host user's numeric ID, e.g. --env ${VARIABLE_NAME}=\$(id -u)." >&2
+        exit 1
+    fi
+done
 
 echo "RUNNING permission remap!"
 
@@ -21,54 +31,54 @@ CONTAINER_FILES_OWNER_NAME=admin
 CONTAINER_FILES_GROUP_NAME=admin
 
 # Specify the IDs we wish for the user and groups to have, so they match the host.
-DESIRED_USER_ID=$HOST_USER_ID
-DESIRED_GROUP_ID=$HOST_GROUP_ID
+DESIRED_USER_ID="${HOST_USER_ID}"
+DESIRED_GROUP_ID="${HOST_GROUP_ID}"
 
 
 # Figure out what the current IDs are for the owner and group names.
-CURRENT_GROUP_ID=`cut -d: -f3 < <(getent group ${CONTAINER_FILES_GROUP_NAME})`
-CURRENT_USER_ID=`id -u ${CONTAINER_FILES_OWNER_NAME}`
+CURRENT_GROUP_ID=$(getent group "${CONTAINER_FILES_GROUP_NAME}" | cut --delimiter=: --fields=3)
+CURRENT_USER_ID=$(id --user "${CONTAINER_FILES_OWNER_NAME}")
 
 
 
 # setting www-data group permissions
-if [ $CURRENT_GROUP_ID -eq $DESIRED_GROUP_ID ]; then
+if [ "${CURRENT_GROUP_ID}" -eq "${DESIRED_GROUP_ID}" ]; then
     echo "$CONTAINER_FILES_GROUP_NAME already has the correct group ID. Nice!"
 else
     echo "Check if group with ID $DESIRED_GROUP_ID already exists"
-    EXISTING_NAME_FOR_DESIRED_GROUP_ID=`getent group $DESIRED_GROUP_ID | cut -d: -f1`
+    EXISTING_NAME_FOR_DESIRED_GROUP_ID=$(getent group "${DESIRED_GROUP_ID}" | cut --delimiter=: --fields=1 || true)
 
     if [ -z "$EXISTING_NAME_FOR_DESIRED_GROUP_ID" ]; then
         echo "Group ID is free. Good."
     else
         echo "Group ID is already taken by group: $EXISTING_NAME_FOR_DESIRED_GROUP_ID"
         echo "Changing the ID of $EXISTING_NAME_FOR_DESIRED_GROUP_ID group to $UNUSED_GROUP_ID"
-        groupmod --gid $UNUSED_GROUP_ID $EXISTING_NAME_FOR_DESIRED_GROUP_ID
+        groupmod --gid "${UNUSED_GROUP_ID}" "${EXISTING_NAME_FOR_DESIRED_GROUP_ID}"
     fi
 
     echo "Changing the ID of $CONTAINER_FILES_GROUP_NAME group to $DESIRED_GROUP_ID"
-    groupmod --gid $DESIRED_GROUP_ID $CONTAINER_FILES_GROUP_NAME
+    groupmod --gid "${DESIRED_GROUP_ID}" "${CONTAINER_FILES_GROUP_NAME}"
     echo "Finished"
     echo "-- -- -- -- --"
 fi
 
 # Setting User Permissions
 
-if [ $CURRENT_USER_ID -eq $DESIRED_USER_ID ]; then
+if [ "${CURRENT_USER_ID}" -eq "${DESIRED_USER_ID}" ]; then
     echo "$CONTAINER_FILES_OWNER_NAME user is already mapped to $DESIRED_USER_ID. Nice!"
 
 else
     echo "Check if user with ID $DESIRED_USER_ID already exists"
-    EXISTING_USER_NAME_FOR_DESIRED_USER_ID=`getent passwd $DESIRED_USER_ID | cut -d: -f1`
+    EXISTING_USER_NAME_FOR_DESIRED_USER_ID=$(getent passwd "${DESIRED_USER_ID}" | cut --delimiter=: --fields=1 || true)
 
     if [ -z "$EXISTING_USER_NAME_FOR_DESIRED_USER_ID" ]; then
         echo "User ID is free. Good."
     else
-        echo "Desired user ID of $DESIRED_USER_ID is already taken by group: $EXISTING_USER_NAME_FOR_DESIRED_USER_ID"
+        echo "Desired user ID of $DESIRED_USER_ID is already taken by user: $EXISTING_USER_NAME_FOR_DESIRED_USER_ID"
         echo "Changing the user ID of $EXISTING_USER_NAME_FOR_DESIRED_USER_ID to $UNUSED_USER_ID"
-        usermod --uid $UNUSED_USER_ID $EXISTING_USER_NAME_FOR_DESIRED_USER_ID
+        usermod --uid "${UNUSED_USER_ID}" "${EXISTING_USER_NAME_FOR_DESIRED_USER_ID}"
     fi
 
-    usermod --uid $DESIRED_USER_ID $CONTAINER_FILES_OWNER_NAME
+    usermod --uid "${DESIRED_USER_ID}" "${CONTAINER_FILES_OWNER_NAME}"
     echo "Finished"
 fi

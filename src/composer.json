@@ -1,16 +1,19 @@
 {
     "require": {
-        "programster/core-libs": "^2.3",
-        "ext-yaml": "*"
+        "php": "^8.4",
+        "ext-yaml": "*",
+        "programster/collections": "^4.0",
+        "programster/core-libs": "^4.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Programster\\CertbotWrapper\\": "classes/"
+        }
     },
     "config": {
-        "platform" : {
-            "php": "8.2.0",
-            "ext-mbstring": "1",
-            "ext-curl": "1",
-            "ext-yaml": "1",
-            "ext-xml": "1",
-            "ext-simplexml": "1"
+        "platform": {
+            "php": "8.4.0",
+            "ext-yaml": "2.2.4"
         }
     }
 }

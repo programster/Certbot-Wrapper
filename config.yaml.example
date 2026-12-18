@@ -1,36 +1,46 @@
-email: my.email@gmail.com
+# The email Let's Encrypt sends expiry warnings to.
+email: my.email@example.com
 
-# Specify how many seconds to wait for DNS to propagate after having created the TXT record,
-# before telling Let's encrypt to look for it to complete the challenge.
-# If not specified, will default to 30 seconds.
-# This only applies to DigitalOcean and cloudflare, not route53
-propagationTime: 15
-
-# Optionally, the type of key to give each certificate: ecdsa-256, ecdsa-384, rsa-2048, rsa-3072 or rsa-4096.
-# If not specified, certbot chooses (see the README).
+# Optional: the type of key every certificate is given: ecdsa-256, ecdsa-384, rsa-2048, rsa-3072 or rsa-4096.
+# Defaults to ecdsa-384.
 #keyType: ecdsa-384
 
-dnsProvider:
-  name: digitalocean
-  apiKey: xxxxxxxxxxxxxxxxx
+# Optional: how many certificates to fetch at once, from 1 to 20. Defaults to 5.
+#maxParallel: 5
 
-# Alternative if using cloudflare.
-#dnsProvider:
-#  name: cloudflare
-#  apiKey: xxxxxxxxxxxxxxxxx
+# The DNS providers the sites below use, each with a name of your choosing, which the sites refer to it by. Their
+# credentials are read from the environment variables named here, which must be passed to the container, so this file
+# holds no secrets. The types are cloudflare, digitalocean and route53.
+dnsProviders:
+  - name: do
+    type: digitalocean
+    tokenEnvVar: DIGITALOCEAN_TOKEN
+    # Optional: how many seconds to wait for the TXT records to reach every DNS server. Defaults to 30.
+    propagationTime: 30
 
-# Alternatively, if using route53
-#dnsProvider:
-#  name: route53
-#  apiKeyId: AKIAXXXXXXXXXXXXXXXXXXX
-#  apiKey: XXXXXXXXXXXXXXXXX
+  - name: cf
+    type: cloudflare
+    tokenEnvVar: CLOUDFLARE_API_TOKEN
+
+  - name: aws
+    type: route53
+    accessKeyIdEnvVar: AWS_ACCESS_KEY_ID
+    secretAccessKeyEnvVar: AWS_SECRET_ACCESS_KEY
 
 sites:
   - destFolder: mydomain
+    dnsProvider: do
     domains:
       - mydomain.com
+      - www.mydomain.com
 
   - destFolder: some/long/path/myotherdomain
+    dnsProvider: cf
     domains:
       - myotherdomain.co.uk
-      - www.myotherdomain.co.uk
+      - "*.myotherdomain.co.uk"
+
+  - destFolder: myawsdomain
+    dnsProvider: aws
+    domains:
+      - myawsdomain.com

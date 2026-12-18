@@ -4,27 +4,93 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "34a0df6456708efe4d64d80c92cd3d00",
+    "content-hash": "899b8c9b1bc3b8ed09573fd8b93cbfef",
     "packages": [
         {
-            "name": "programster/core-libs",
-            "version": "2.3.3",
+            "name": "programster/collections",
+            "version": "4.0.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/programster/package-core-libs.git",
-                "reference": "65a18972fb8149f60566cb00a292cd7e84dcf83a"
+                "url": "https://github.com/programster/package-collections.git",
+                "reference": "893f7dd0f1f4c7cf6c0427288c535b4a516f045b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/programster/package-core-libs/zipball/65a18972fb8149f60566cb00a292cd7e84dcf83a",
-                "reference": "65a18972fb8149f60566cb00a292cd7e84dcf83a",
+                "url": "https://api.github.com/repos/programster/package-collections/zipball/893f7dd0f1f4c7cf6c0427288c535b4a516f045b",
+                "reference": "893f7dd0f1f4c7cf6c0427288c535b4a516f045b",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.2.0",
-                "thecodingmachine/safe": ">=1.3 <2.0.0"
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.3"
             },
             "suggest": {
+                "phpstan/extension-installer": "Loads this package's PHPStan rules (extension.neon), which report maps created with elements that won't have string keys, and writes to readonly collections and maps with array syntax."
+            },
+            "type": "library",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "extension.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Programster\\Collections\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Stuart Page",
+                    "email": "sdpagent@gmail.com",
+                    "homepage": "https://blog.programster.org",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Strictly typed collections, including readonly ones for defensive programming.",
+            "homepage": "https://github.com/programster/package-collections",
+            "keywords": [
+                "collection",
+                "library"
+            ],
+            "support": {
+                "issues": "https://github.com/programster/package-collections/issues",
+                "source": "https://github.com/programster/package-collections/tree/4.0.0"
+            },
+            "time": "2026-11-18T10:58:30+00:00",
+            "published-time": "2026-11-18T10:59:39+00:00"
+        },
+        {
+            "name": "programster/core-libs",
+            "version": "4.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/programster/package-core-libs.git",
+                "reference": "02cecf34f740a7c4531c8d13d8da897a7ce6de09"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/programster/package-core-libs/zipball/02cecf34f740a7c4531c8d13d8da897a7ce6de09",
+                "reference": "02cecf34f740a7c4531c8d13d8da897a7ce6de09",
+                "shasum": ""
+            },
+            "require": {
+                "ext-fileinfo": "*",
+                "ext-sodium": "*",
+                "php": "^8.3"
+            },
+            "suggest": {
+                "ext-curl": "Facilitates downloads through curl instead of falling back to using file_get_contents.",
+                "ext-mbstring": "Allows the use of Filesystem::convertFileToUtf8().",
+                "ext-openssl": "Allows the use of Network::getPublicIp(), which uses HTTPS, and EncryptionLib::decryptLegacy().",
+                "ext-posix": "Allows File and Directory moves to another filesystem to check that owners and groups can be kept (needed with the default PreserveOwnershipEnum::YES).",
                 "ext-sockets": "Allows the use of the networking methods that require sockets.",
                 "ext-zip": "Allows the use of methods that assist with using zip file."
             },
@@ -32,6 +98,8 @@
             "autoload": {
                 "psr-4": {
                     "Programster\\CoreLibs\\": "src/",
+                    "Programster\\CoreLibs\\Enums\\": "src/enums/",
+                    "Programster\\CoreLibs\\Models\\": "src/models/",
                     "Programster\\CoreLibs\\Exceptions\\": "src/exceptions/"
                 }
             },
@@ -47,174 +115,33 @@
                     "role": "Developer"
                 }
             ],
-            "description": "Core libraries for PHP 7.0+",
+            "description": "Core libraries for PHP 8.3+",
             "homepage": "https://github.com/programster/package-core-libs",
             "keywords": [
                 "core",
                 "library"
             ],
             "support": {
-                "source": "https://github.com/programster/package-core-libs/tree/2.3.3"
+                "source": "https://github.com/programster/package-core-libs/tree/4.2.0"
             },
-            "time": "2024-03-16T11:50:47+00:00"
-        },
-        {
-            "name": "thecodingmachine/safe",
-            "version": "v1.3.3",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/thecodingmachine/safe.git",
-                "reference": "a8ab0876305a4cdaef31b2350fcb9811b5608dbc"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/thecodingmachine/safe/zipball/a8ab0876305a4cdaef31b2350fcb9811b5608dbc",
-                "reference": "a8ab0876305a4cdaef31b2350fcb9811b5608dbc",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.2"
-            },
-            "require-dev": {
-                "phpstan/phpstan": "^0.12",
-                "squizlabs/php_codesniffer": "^3.2",
-                "thecodingmachine/phpstan-strict-rules": "^0.12"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "0.1-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "deprecated/apc.php",
-                    "deprecated/libevent.php",
-                    "deprecated/mssql.php",
-                    "deprecated/stats.php",
-                    "lib/special_cases.php",
-                    "generated/apache.php",
-                    "generated/apcu.php",
-                    "generated/array.php",
-                    "generated/bzip2.php",
-                    "generated/calendar.php",
-                    "generated/classobj.php",
-                    "generated/com.php",
-                    "generated/cubrid.php",
-                    "generated/curl.php",
-                    "generated/datetime.php",
-                    "generated/dir.php",
-                    "generated/eio.php",
-                    "generated/errorfunc.php",
-                    "generated/exec.php",
-                    "generated/fileinfo.php",
-                    "generated/filesystem.php",
-                    "generated/filter.php",
-                    "generated/fpm.php",
-                    "generated/ftp.php",
-                    "generated/funchand.php",
-                    "generated/gmp.php",
-                    "generated/gnupg.php",
-                    "generated/hash.php",
-                    "generated/ibase.php",
-                    "generated/ibmDb2.php",
-                    "generated/iconv.php",
-                    "generated/image.php",
-                    "generated/imap.php",
-                    "generated/info.php",
-                    "generated/ingres-ii.php",
-                    "generated/inotify.php",
-                    "generated/json.php",
-                    "generated/ldap.php",
-                    "generated/libxml.php",
-                    "generated/lzf.php",
-                    "generated/mailparse.php",
-                    "generated/mbstring.php",
-                    "generated/misc.php",
-                    "generated/msql.php",
-                    "generated/mysql.php",
-                    "generated/mysqli.php",
-                    "generated/mysqlndMs.php",
-                    "generated/mysqlndQc.php",
-                    "generated/network.php",
-                    "generated/oci8.php",
-                    "generated/opcache.php",
-                    "generated/openssl.php",
-                    "generated/outcontrol.php",
-                    "generated/password.php",
-                    "generated/pcntl.php",
-                    "generated/pcre.php",
-                    "generated/pdf.php",
-                    "generated/pgsql.php",
-                    "generated/posix.php",
-                    "generated/ps.php",
-                    "generated/pspell.php",
-                    "generated/readline.php",
-                    "generated/rpminfo.php",
-                    "generated/rrd.php",
-                    "generated/sem.php",
-                    "generated/session.php",
-                    "generated/shmop.php",
-                    "generated/simplexml.php",
-                    "generated/sockets.php",
-                    "generated/sodium.php",
-                    "generated/solr.php",
-                    "generated/spl.php",
-                    "generated/sqlsrv.php",
-                    "generated/ssdeep.php",
-                    "generated/ssh2.php",
-                    "generated/stream.php",
-                    "generated/strings.php",
-                    "generated/swoole.php",
-                    "generated/uodbc.php",
-                    "generated/uopz.php",
-                    "generated/url.php",
-                    "generated/var.php",
-                    "generated/xdiff.php",
-                    "generated/xml.php",
-                    "generated/xmlrpc.php",
-                    "generated/yaml.php",
-                    "generated/yaz.php",
-                    "generated/zip.php",
-                    "generated/zlib.php"
-                ],
-                "psr-4": {
-                    "Safe\\": [
-                        "lib/",
-                        "deprecated/",
-                        "generated/"
-                    ]
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "description": "PHP core functions that throw exceptions instead of returning FALSE on error",
-            "support": {
-                "issues": "https://github.com/thecodingmachine/safe/issues",
-                "source": "https://github.com/thecodingmachine/safe/tree/v1.3.3"
-            },
-            "time": "2020-10-28T17:51:34+00:00"
+            "time": "2026-12-18T08:24:41+00:00",
+            "published-time": "2026-12-18T08:24:47+00:00"
         }
     ],
     "packages-dev": [],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": [],
+    "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
+        "php": "^8.4",
         "ext-yaml": "*"
     },
-    "platform-dev": [],
+    "platform-dev": {},
     "platform-overrides": {
-        "php": "8.2.0",
-        "ext-mbstring": "1",
-        "ext-curl": "1",
-        "ext-yaml": "1",
-        "ext-xml": "1",
-        "ext-simplexml": "1"
+        "php": "8.4.0",
+        "ext-yaml": "2.2.4"
     },
-    "plugin-api-version": "2.2.0"
+    "plugin-api-version": "2.11.0"
 }

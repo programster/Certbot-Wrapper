@@ -1,5 +1,7 @@
 .git
-config.yaml
-tls-certs
 .env
 .env.example
+config.yaml
+testing
+tls-certs
+src/vendor
