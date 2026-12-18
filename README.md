@@ -15,6 +15,13 @@ Building the image can be done by simply executing:
 bash build.sh
 ```
 
+It always fetches the newest `debian:12` base image first, but reuses any layers Docker has cached. To rebuild every
+layer, e.g. to pick up the latest package updates, add `--no-cache`:
+
+```bash
+bash build.sh --no-cache
+```
+
 It names the image `certbot-wrapper`. To give it another name, e.g. to push it to your own registry, copy
 `.env.example` to `.env`, and set `IMAGE_NAME` in it:
 
